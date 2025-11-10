@@ -1,0 +1,1316 @@
+{
+  "title": "Convert to Python",
+  "create_time": 1762276464.96488,
+  "update_time": 1762276796.61273,
+  "mapping": {
+    "client-created-root": {
+      "id": "client-created-root",
+      "message": null,
+      "parent": null,
+      "children": ["b3c9ec17-a2b2-45c8-b4fb-f48f4917ccb3"]
+    },
+    "b3c9ec17-a2b2-45c8-b4fb-f48f4917ccb3": {
+      "id": "b3c9ec17-a2b2-45c8-b4fb-f48f4917ccb3",
+      "message": {
+        "id": "b3c9ec17-a2b2-45c8-b4fb-f48f4917ccb3",
+        "author": {
+          "role": "system",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": null,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [""]
+        },
+        "status": "finished_successfully",
+        "end_turn": true,
+        "weight": 0,
+        "metadata": {
+          "is_visually_hidden_from_conversation": true
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "client-created-root",
+      "children": ["740d8010-d453-4dc7-934e-7d65069c6d63"]
+    },
+    "740d8010-d453-4dc7-934e-7d65069c6d63": {
+      "id": "740d8010-d453-4dc7-934e-7d65069c6d63",
+      "message": {
+        "id": "740d8010-d453-4dc7-934e-7d65069c6d63",
+        "author": {
+          "role": "system",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": null,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [""]
+        },
+        "status": "finished_successfully",
+        "end_turn": null,
+        "weight": 1,
+        "metadata": {
+          "is_contextual_answers_system_message": true,
+          "contextual_answers_message_type": "identity_prompt",
+          "is_visually_hidden_from_conversation": true
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "b3c9ec17-a2b2-45c8-b4fb-f48f4917ccb3",
+      "children": ["47cc8c9c-0e5f-4901-9e87-63a3773d3ff1"]
+    },
+    "47cc8c9c-0e5f-4901-9e87-63a3773d3ff1": {
+      "id": "47cc8c9c-0e5f-4901-9e87-63a3773d3ff1",
+      "message": {
+        "id": "47cc8c9c-0e5f-4901-9e87-63a3773d3ff1",
+        "author": {
+          "role": "user",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1762276463.332,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "can we convert this to python? it uses ai-sdk stuff but i want it refactored into python. \n\nimport { generateObject, tool, type UIToolInvocation } from \"ai\";\nimport { z } from \"zod\";\n\nimport { type WebSearchResult, WebSearchSchema } from \"./schema\";\n\nexport const webSearchTool = tool({\n  description:\n    \"Search the web using Perplexity Sonar via Vercel AI SDK. Requires Perplexity API key. See Vercel docs.\",\n  inputSchema: z.object({\n    query: z.string().min(1),\n    limit: z.number().min(1).max(20).default(5),\n  }),\n  async *execute({ query, limit }: { query: string; limit: number }) {\n    yield { state: \"loading\" as const };\n\n    try {\n      // Use Sonar (or Sonar Pro) for search-grounded results\n      const { object } = await generateObject({\n        model: \"perplexity/sonar\",\n        schema: WebSearchSchema,\n        system:\n          \"You are a search assistant. Return strictly the JSON schema provided. For each result include title, url, a short snippet, and a source hostname.\",\n        prompt: `Search the web for: ${query}. Return up to ${limit} high-quality, diverse results with proper URLs.`,\n      });\n\n      console.log(\"[webSearchTool]- object\", object);\n\n      // Ensure limit is respected in case the model over-returns\n      const normalized: WebSearchResult = {\n        query,\n        results: (object.results || []).slice(0, limit).map((r) => {\n          let source = r.source;\n          if (!source) {\n            try {\n              source = new URL(r.url).hostname;\n            } catch {\n              source = undefined;\n            }\n          }\n          return { title: r.title, url: r.url, snippet: r.snippet, source };\n        }),\n      };\n\n      yield {\n        state: \"ready\" as const,\n        ...normalized,\n      };\n    } catch (error) {\n      console.error(\"Perplexity web search error:\", error);\n      yield {\n        state: \"ready\" as const,\n        query,\n        results: [\n          {\n            title: \"Search failed\",\n            url: \"https://perplexity.ai\",\n            snippet: \"Unable to perform web search at this time\",\n            source: \"Error\",\n          },\n        ],\n      };\n    }\n  },\n});\n\nexport type WebSearchUIToolInvocation = UIToolInvocation<typeof webSearchTool>;\n\nexport default webSearchTool;"
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": null,
+        "weight": 1,
+        "metadata": {
+          "developer_mode_connector_ids": [],
+          "selected_sources": [],
+          "selected_github_repos": [],
+          "serialization_metadata": {
+            "custom_symbol_offsets": []
+          },
+          "request_id": "4c5773d7-5e82-42f8-aeed-55048e9c2315",
+          "message_source": null,
+          "turn_exchange_id": "3240bbf9-50ed-4e9b-8e50-2d49b7c85d25",
+          "timestamp_": "absolute",
+          "turn_summary": "The user shared a TypeScript-based web search tool using the Vercel AI SDK and asked to convert/refactor it into Python. I provided a detailed Python version that mirrors the original functionality by:\n\n- Defining Pydantic schemas analogous to the TypeScript `zod` schemas for input validation and the expected structured output.\n- Implementing an async generator function `web_search_tool` that yields streaming states `\"loading\"` and `\"ready\"` similar to the original `async *execute`.\n- Calling a generic LLM client (injectable) to request the Perplexity Sonar model with strict system and user prompts, expecting JSON-schema-compliant output.\n- Normalizing results by slicing according to the `limit`, and deriving missing source hostnames from URLs, exactly like the TS version.\n- Handling errors gracefully by yielding a fallback \"Search failed\" result.\n- Commenting extensively on how to adapt the SDK call to the user’s actual Python client (OpenAI, Vercel, Perplexity HTTP), since no direct Python SDK equivalent to `generateObject` exists.\n- Providing example usage demonstrating async iteration over yielded states.\n\nI also invited the user to share which Python SDK or client they are using, so I can help tailor the call to that specific environment. This Python code preserves the logic, structure, and schema validation of the original TypeScript tool while fitting Python conventions and ecosystem libraries.",
+          "summarized_turn_messages": [
+            "47cc8c9c-0e5f-4901-9e87-63a3773d3ff1",
+            "e6e3e2fc-d61c-44c3-a8f7-b6839dd89485"
+          ]
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "740d8010-d453-4dc7-934e-7d65069c6d63",
+      "children": ["03cdf216-a3f1-4b2f-802e-a199f8df5509"]
+    },
+    "03cdf216-a3f1-4b2f-802e-a199f8df5509": {
+      "id": "03cdf216-a3f1-4b2f-802e-a199f8df5509",
+      "message": {
+        "id": "03cdf216-a3f1-4b2f-802e-a199f8df5509",
+        "author": {
+          "role": "system",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1762276466.385526,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [""]
+        },
+        "status": "finished_successfully",
+        "end_turn": true,
+        "weight": 0,
+        "metadata": {
+          "rebase_developer_message": true,
+          "request_id": "4c5773d7-5e82-42f8-aeed-55048e9c2315",
+          "message_type": "next",
+          "model_slug": "gpt-5",
+          "default_model_slug": "gpt-5",
+          "parent_id": "47cc8c9c-0e5f-4901-9e87-63a3773d3ff1",
+          "turn_exchange_id": "3240bbf9-50ed-4e9b-8e50-2d49b7c85d25",
+          "timestamp_": "absolute",
+          "is_visually_hidden_from_conversation": true
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "47cc8c9c-0e5f-4901-9e87-63a3773d3ff1",
+      "children": ["1244fdc3-db23-4576-8331-9f12fd94ad58"]
+    },
+    "1244fdc3-db23-4576-8331-9f12fd94ad58": {
+      "id": "1244fdc3-db23-4576-8331-9f12fd94ad58",
+      "message": {
+        "id": "1244fdc3-db23-4576-8331-9f12fd94ad58",
+        "author": {
+          "role": "system",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1762276466.3922012,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [""]
+        },
+        "status": "finished_successfully",
+        "end_turn": null,
+        "weight": 1,
+        "metadata": {
+          "is_contextual_answers_system_message": true,
+          "is_visually_hidden_from_conversation": true,
+          "command": "prompt",
+          "contextual_answers_message_type": "sources_and_filters_prompt",
+          "request_id": "4c5773d7-5e82-42f8-aeed-55048e9c2315",
+          "message_type": "next",
+          "model_slug": "gpt-5",
+          "default_model_slug": "gpt-5",
+          "parent_id": "03cdf216-a3f1-4b2f-802e-a199f8df5509",
+          "turn_exchange_id": "3240bbf9-50ed-4e9b-8e50-2d49b7c85d25",
+          "timestamp_": "absolute"
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "03cdf216-a3f1-4b2f-802e-a199f8df5509",
+      "children": ["0db7dfc0-9fe8-4357-9839-8cef4504a9e2"]
+    },
+    "0db7dfc0-9fe8-4357-9839-8cef4504a9e2": {
+      "id": "0db7dfc0-9fe8-4357-9839-8cef4504a9e2",
+      "message": {
+        "id": "0db7dfc0-9fe8-4357-9839-8cef4504a9e2",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1762276466.4118888,
+        "update_time": null,
+        "content": {
+          "content_type": "model_editable_context",
+          "model_set_context": "",
+          "repository": null,
+          "repo_summary": null,
+          "structured_context": null
+        },
+        "status": "finished_successfully",
+        "end_turn": null,
+        "weight": 1,
+        "metadata": {
+          "model_slug": "gpt-5-thinking",
+          "request_id": "4c5773d7-5e82-42f8-aeed-55048e9c2315",
+          "message_type": "next",
+          "default_model_slug": "gpt-5",
+          "parent_id": "1244fdc3-db23-4576-8331-9f12fd94ad58",
+          "turn_exchange_id": "3240bbf9-50ed-4e9b-8e50-2d49b7c85d25",
+          "timestamp_": "absolute",
+          "model_switcher_deny": []
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "1244fdc3-db23-4576-8331-9f12fd94ad58",
+      "children": ["d55ce507-66c6-43ac-8294-a1b79b0e11ec"]
+    },
+    "d55ce507-66c6-43ac-8294-a1b79b0e11ec": {
+      "id": "d55ce507-66c6-43ac-8294-a1b79b0e11ec",
+      "message": {
+        "id": "d55ce507-66c6-43ac-8294-a1b79b0e11ec",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1762276466.528891,
+        "update_time": null,
+        "content": {
+          "content_type": "thoughts",
+          "thoughts": [],
+          "source_analysis_msg_id": "a04e2326-667a-4e1e-b0da-1487acbc88f1"
+        },
+        "status": "finished_successfully",
+        "end_turn": false,
+        "weight": 1,
+        "metadata": {
+          "reasoning_status": "is_reasoning",
+          "content_references": [],
+          "citations": [],
+          "classifier_response": "default",
+          "skip_reasoning_title": "Skip",
+          "model_slug": "gpt-5-thinking",
+          "request_id": "4c5773d7-5e82-42f8-aeed-55048e9c2315",
+          "message_type": "next",
+          "default_model_slug": "gpt-5",
+          "parent_id": "0db7dfc0-9fe8-4357-9839-8cef4504a9e2",
+          "turn_exchange_id": "3240bbf9-50ed-4e9b-8e50-2d49b7c85d25",
+          "timestamp_": "absolute",
+          "model_switcher_deny": []
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "0db7dfc0-9fe8-4357-9839-8cef4504a9e2",
+      "children": ["3670c9ab-7477-4588-963d-a8084fe86f95"]
+    },
+    "3670c9ab-7477-4588-963d-a8084fe86f95": {
+      "id": "3670c9ab-7477-4588-963d-a8084fe86f95",
+      "message": {
+        "id": "3670c9ab-7477-4588-963d-a8084fe86f95",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1762276470.409211,
+        "update_time": null,
+        "content": {
+          "content_type": "reasoning_recap",
+          "content": "Thought for a few seconds"
+        },
+        "status": "finished_successfully",
+        "end_turn": false,
+        "weight": 1,
+        "metadata": {
+          "reasoning_status": "reasoning_ended",
+          "finished_duration_sec": 3,
+          "model_slug": "gpt-5-thinking",
+          "request_id": "4c5773d7-5e82-42f8-aeed-55048e9c2315",
+          "message_type": "next",
+          "default_model_slug": "gpt-5",
+          "parent_id": "d55ce507-66c6-43ac-8294-a1b79b0e11ec",
+          "turn_exchange_id": "3240bbf9-50ed-4e9b-8e50-2d49b7c85d25",
+          "timestamp_": "absolute",
+          "model_switcher_deny": []
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "d55ce507-66c6-43ac-8294-a1b79b0e11ec",
+      "children": ["e6e3e2fc-d61c-44c3-a8f7-b6839dd89485"]
+    },
+    "e6e3e2fc-d61c-44c3-a8f7-b6839dd89485": {
+      "id": "e6e3e2fc-d61c-44c3-a8f7-b6839dd89485",
+      "message": {
+        "id": "e6e3e2fc-d61c-44c3-a8f7-b6839dd89485",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1762276470.343045,
+        "update_time": 1762276495.960339,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "Yep — we can mirror that pattern in Python pretty cleanly.\n\nBelow is a Python version that does the same things your TS code does:\n\n- defines a schema for the response\n- calls a model (`perplexity/sonar`) with a strict system prompt\n- enforces the `limit`\n- yields streaming-like states (`\"loading\"`, then `\"ready\"`)\n- normalizes missing `source` from the URL\n\nI’ll write it using:\n- **pydantic** for the schema (like `zod` in TS)\n- **an async generator** to match your `async *execute` style\n- **openai-style client** call with a JSON schema / structured output pattern (you can swap this for whatever SDK you’re actually using)\n\nYou can adjust the client part to match your actual SDK (OpenAI, Vercel Python wrapper, Perplexity HTTP call, etc.).\n\n```python\nfrom typing import List, Optional, AsyncGenerator, Dict, Any\nfrom pydantic import BaseModel, HttpUrl, Field, ValidationError\nfrom urllib.parse import urlparse\nimport logging\n\n# -------------------------------------------------\n# 1. Schema (Python version of your WebSearchSchema)\n# -------------------------------------------------\n\nclass WebSearchItem(BaseModel):\n    title: str\n    url: HttpUrl\n    snippet: str\n    source: Optional[str] = None\n\nclass WebSearchResult(BaseModel):\n    query: str\n    results: List[WebSearchItem] = Field(default_factory=list)\n\n\n# -------------------------------------------------\n# 2. The tool-like function\n#    (mimics your `tool({...})` + `async *execute(...)`)\n# -------------------------------------------------\n\nasync def web_search_tool(\n    query: str,\n    limit: int = 5,\n    client: Any = None,\n) -> AsyncGenerator[Dict[str, Any], None]:\n    \"\"\"\n    Search the web using Perplexity Sonar (or compatible model)\n    and yield tool-like states, just like the TS version.\n\n    Parameters\n    ----------\n    query : str\n        The user query.\n    limit : int, optional\n        Max number of results to return (1-20), by default 5.\n    client : Any, optional\n        An LLM client instance that exposes a `.responses.create(...)` or similar.\n        You can inject your own client here.\n    \"\"\"\n    # first yield: loading\n    yield {\"state\": \"loading\"}\n\n    # clamp limit like your zod schema\n    if limit < 1:\n        limit = 1\n    if limit > 20:\n        limit = 20\n\n    try:\n        # -------------------------------------------------\n        # 3. Call the model\n        #    This bit depends on your actual SDK.\n        #    Below is a *shape* you can adapt.\n        # -------------------------------------------------\n        if client is None:\n            raise RuntimeError(\"LLM client is required\")\n\n        # Example: OpenAI-compatible structured output call\n        # Adjust this to match your actual Python SDK.\n        #\n        # We tell the model to return *strictly* the JSON schema.\n        system_prompt = (\n            \"You are a search assistant. Return strictly the JSON schema provided. \"\n            \"For each result include title, url, a short snippet, and a source hostname.\"\n        )\n        user_prompt = (\n            f\"Search the web for: {query}. Return up to {limit} high-quality, \"\n            \"diverse results with proper URLs.\"\n        )\n\n        # This is pseudocode — replace with your SDK call.\n        #\n        # For an OpenAI-like client that supports structured output:\n        #\n        # resp = client.responses.create(\n        #     model=\"perplexity/sonar\",\n        #     input=user_prompt,\n        #     system=system_prompt,\n        #     response_format=WebSearchResult.model_json_schema()\n        # )\n        #\n        # For now, we’ll pretend the model returned a Python dict in the right shape.\n        resp = await client.responses.create(\n            model=\"perplexity/sonar\",\n            input=user_prompt,\n            system=system_prompt,\n            # if your client needs a schema, many support something like:\n            # response_format={\"type\": \"json_schema\", \"schema\": WebSearchResult.model_json_schema()}\n        )\n\n        # Some SDKs return `resp.output[0].content[0].text` etc.\n        # You need to inspect your real response. For now, we’ll assume\n        # `resp.output` is already a dict shaped like the schema.\n        raw_object = getattr(resp, \"output\", None) or getattr(resp, \"object\", None) or resp\n\n        # -------------------------------------------------\n        # 4. Normalize & validate via Pydantic\n        # -------------------------------------------------\n        # We expect something like:\n        # { \"results\": [ { \"title\": ..., \"url\": ..., \"snippet\": ..., \"source\": ... }, ... ] }\n        #\n        # but we’ll manually normalize like in the TS version.\n        raw_results = (raw_object.get(\"results\") if isinstance(raw_object, dict) else None) or []\n\n        normalized_results: List[WebSearchItem] = []\n        for r in raw_results[:limit]:\n            title = r.get(\"title\", \"\").strip()\n            url = r.get(\"url\", \"\").strip()\n            snippet = r.get(\"snippet\", \"\").strip()\n            source = r.get(\"source\")\n\n            # if source is missing, derive it from URL like the TS version\n            if not source and url:\n                try:\n                    parsed = urlparse(url)\n                    source = parsed.hostname\n                except Exception:\n                    source = None\n\n            try:\n                item = WebSearchItem(\n                    title=title,\n                    url=url,\n                    snippet=snippet,\n                    source=source,\n                )\n                normalized_results.append(item)\n            except ValidationError as ve:\n                logging.warning(\"Skipping invalid result %s: %s\", r, ve)\n\n        final_result = WebSearchResult(\n            query=query,\n            results=normalized_results,\n        )\n\n        # -------------------------------------------------\n        # 5. final yield: ready\n        # -------------------------------------------------\n        yield {\n            \"state\": \"ready\",\n            \"query\": final_result.query,\n            \"results\": [r.model_dump() for r in final_result.results],\n        }\n\n    except Exception as e:\n        logging.exception(\"Perplexity web search error:\")\n        # fallback like TS version\n        yield {\n            \"state\": \"ready\",\n            \"query\": query,\n            \"results\": [\n                {\n                    \"title\": \"Search failed\",\n                    \"url\": \"https://perplexity.ai\",\n                    \"snippet\": \"Unable to perform web search at this time\",\n                    \"source\": \"Error\",\n                }\n            ],\n        }\n```\n\n### How to use it\n\n```python\n# somewhere in your code:\n\nasync for chunk in web_search_tool(\"what is mcp\", limit=5, client=my_llm_client):\n    # chunk will be {\"state\": \"loading\"} first\n    # then {\"state\": \"ready\", \"query\": ..., \"results\": [...]}\n    print(chunk)\n```\n\n### Notes\n\n1. **Client**: in your TS version you relied on Vercel AI SDK’s `generateObject`. In Python you don’t have that exact helper, so I made the client injectable. You can wrap your real Perplexity/Vercel call and hand it in.\n2. **Streaming shape**: we kept `yield` + states so your UI code that expects tool-like streaming won’t have to change much.\n3. **Schema enforcement**: Pydantic here plays the same role as `zod` for validating and cleaning data.\n4. **URL → hostname**: same logic as your TS.\n\nIf you tell me which Python client you’re actually using (OpenAI’s, Vercel’s beta, raw `httpx` to Perplexity), I can swap that `client.responses.create(...)` block for the exact code."
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": true,
+        "weight": 1,
+        "metadata": {
+          "content_references": [],
+          "citations": [],
+          "model_slug": "gpt-5-thinking",
+          "request_id": "4c5773d7-5e82-42f8-aeed-55048e9c2315",
+          "message_type": "next",
+          "default_model_slug": "gpt-5",
+          "parent_id": "3670c9ab-7477-4588-963d-a8084fe86f95",
+          "turn_exchange_id": "3240bbf9-50ed-4e9b-8e50-2d49b7c85d25",
+          "timestamp_": "absolute",
+          "model_switcher_deny": []
+        },
+        "recipient": "all",
+        "channel": "final"
+      },
+      "parent": "3670c9ab-7477-4588-963d-a8084fe86f95",
+      "children": ["9e9163d4-18d1-47a1-a7b6-2f26f22ca90c"]
+    },
+    "9e9163d4-18d1-47a1-a7b6-2f26f22ca90c": {
+      "id": "9e9163d4-18d1-47a1-a7b6-2f26f22ca90c",
+      "message": {
+        "id": "9e9163d4-18d1-47a1-a7b6-2f26f22ca90c",
+        "author": {
+          "role": "user",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1762276594.377,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "can yuo make it so that it uses the perlexity/sonar api or model or whatever? i think with a perplexity api key, we should be able to, no?\\"
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": null,
+        "weight": 1,
+        "metadata": {
+          "developer_mode_connector_ids": [],
+          "selected_sources": [],
+          "selected_github_repos": [],
+          "serialization_metadata": {
+            "custom_symbol_offsets": []
+          },
+          "request_id": "c0d6f428-e583-46bd-ab21-479ed1e66178",
+          "message_source": null,
+          "turn_exchange_id": "bcbf707b-bdb7-408d-9a42-8c64aea9daa9",
+          "timestamp_": "absolute",
+          "turn_summary": "The user asked if it’s possible to use the Perplexity/Sonar API or model, assuming having a Perplexity API key enables that. I confirmed it is indeed possible since Perplexity offers an OpenAI-compatible API at `https://api.perplexity.ai` that supports the Sonar models like `sonar` and `sonar-pro`. I then provided a detailed Python example of a tool-like async function that queries the Perplexity API using the OpenAI client, requests strictly JSON-formatted web search results, normalizes missing source hostnames from URLs, and yields streaming states (`loading` initially, then `ready` with results). The example uses Pydantic for data validation and handles errors gracefully. I also included a small usage snippet demonstrating how to call this function with an API key and process the streamed results. This approach keeps the structure similar to the user's prior TypeScript code but works with the actual Perplexity API and Sonar models.",
+          "summarized_turn_messages": [
+            "9e9163d4-18d1-47a1-a7b6-2f26f22ca90c",
+            "96946942-8e1f-4243-b014-84d6df591025"
+          ]
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "e6e3e2fc-d61c-44c3-a8f7-b6839dd89485",
+      "children": ["0a7a6c61-26a6-4e89-b57e-55387b1eae28"]
+    },
+    "0a7a6c61-26a6-4e89-b57e-55387b1eae28": {
+      "id": "0a7a6c61-26a6-4e89-b57e-55387b1eae28",
+      "message": {
+        "id": "0a7a6c61-26a6-4e89-b57e-55387b1eae28",
+        "author": {
+          "role": "system",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1762276596.0987053,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [""]
+        },
+        "status": "finished_successfully",
+        "end_turn": true,
+        "weight": 0,
+        "metadata": {
+          "rebase_developer_message": true,
+          "request_id": "c0d6f428-e583-46bd-ab21-479ed1e66178",
+          "message_type": "next",
+          "model_slug": "gpt-5",
+          "default_model_slug": "gpt-5",
+          "parent_id": "9e9163d4-18d1-47a1-a7b6-2f26f22ca90c",
+          "turn_exchange_id": "bcbf707b-bdb7-408d-9a42-8c64aea9daa9",
+          "timestamp_": "absolute",
+          "is_visually_hidden_from_conversation": true
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "9e9163d4-18d1-47a1-a7b6-2f26f22ca90c",
+      "children": ["9c1f6ddd-434b-442c-830a-08e50555fba3"]
+    },
+    "9c1f6ddd-434b-442c-830a-08e50555fba3": {
+      "id": "9c1f6ddd-434b-442c-830a-08e50555fba3",
+      "message": {
+        "id": "9c1f6ddd-434b-442c-830a-08e50555fba3",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1762276596.12082,
+        "update_time": null,
+        "content": {
+          "content_type": "thoughts",
+          "thoughts": [
+            {
+              "summary": "Thinking longer for a better answer",
+              "content": "",
+              "chunks": [],
+              "finished": true
+            }
+          ],
+          "source_analysis_msg_id": "a317120c-fc50-4247-983b-d698f6d1b247"
+        },
+        "status": "in_progress",
+        "end_turn": false,
+        "weight": 1,
+        "metadata": {
+          "reasoning_status": "is_reasoning",
+          "content_references": [],
+          "citations": [],
+          "classifier_response": "default",
+          "skip_reasoning_title": "Skip",
+          "model_slug": "gpt-5-thinking",
+          "request_id": "c0d6f428-e583-46bd-ab21-479ed1e66178",
+          "message_type": "next",
+          "default_model_slug": "gpt-5",
+          "parent_id": "0a7a6c61-26a6-4e89-b57e-55387b1eae28",
+          "turn_exchange_id": "bcbf707b-bdb7-408d-9a42-8c64aea9daa9",
+          "timestamp_": "absolute",
+          "model_switcher_deny": []
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "0a7a6c61-26a6-4e89-b57e-55387b1eae28",
+      "children": ["ec8430c6-5659-42ef-bd9b-255cac7908d5"]
+    },
+    "ec8430c6-5659-42ef-bd9b-255cac7908d5": {
+      "id": "ec8430c6-5659-42ef-bd9b-255cac7908d5",
+      "message": {
+        "id": "ec8430c6-5659-42ef-bd9b-255cac7908d5",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1762276598.872087,
+        "update_time": 1762276598.909934,
+        "content": {
+          "content_type": "code",
+          "language": "unknown",
+          "response_format_name": null,
+          "text": "{\"response_length\":\"short\",\"search_query\": [{\"q\": \"Perplexity AI API documentation for Sonar models with curl examples\"}, {\"q\": \"Perplexity AI endpoint to call sonar or sonar-pro model\"}]}"
+        },
+        "status": "finished_successfully",
+        "end_turn": false,
+        "weight": 1,
+        "metadata": {
+          "citations": [],
+          "content_references": [],
+          "reasoning_status": "is_reasoning",
+          "search_queries": [
+            {
+              "type": "search",
+              "q": "Perplexity AI API documentation for Sonar models with curl examples"
+            },
+            {
+              "type": "search",
+              "q": "Perplexity AI endpoint to call sonar or sonar-pro model"
+            }
+          ],
+          "search_display_string": "Searching the web...",
+          "searched_display_string": "Searched the web...",
+          "reasoning_title": "Browsing for Perplexity API documentation and endpoint",
+          "classifier_response": "default",
+          "request_id": "c0d6f428-e583-46bd-ab21-479ed1e66178",
+          "message_type": "next",
+          "model_slug": "gpt-5",
+          "default_model_slug": "gpt-5",
+          "parent_id": "9c1f6ddd-434b-442c-830a-08e50555fba3",
+          "turn_exchange_id": "bcbf707b-bdb7-408d-9a42-8c64aea9daa9",
+          "timestamp_": "absolute",
+          "model_switcher_deny": []
+        },
+        "recipient": "web.run",
+        "channel": null
+      },
+      "parent": "9c1f6ddd-434b-442c-830a-08e50555fba3",
+      "children": ["cf9736d0-bc77-49c1-a20a-7a21f1d8ac62"]
+    },
+    "cf9736d0-bc77-49c1-a20a-7a21f1d8ac62": {
+      "id": "cf9736d0-bc77-49c1-a20a-7a21f1d8ac62",
+      "message": {
+        "id": "cf9736d0-bc77-49c1-a20a-7a21f1d8ac62",
+        "author": {
+          "role": "tool",
+          "name": "web.run",
+          "metadata": {
+            "real_author": "tool:web.run"
+          }
+        },
+        "create_time": 1762276599.170801,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [""]
+        },
+        "status": "finished_successfully",
+        "end_turn": null,
+        "weight": 1,
+        "metadata": {
+          "search_model_queries": {
+            "type": "search_model_queries",
+            "queries": [
+              "Perplexity AI API documentation for Sonar models with curl examples",
+              "Perplexity AI endpoint to call sonar or sonar-pro model"
+            ]
+          },
+          "reasoning_status": "is_reasoning",
+          "reasoning_title": "Browsing for Perplexity API documentation and endpoint",
+          "classifier_response": "default",
+          "request_id": "c0d6f428-e583-46bd-ab21-479ed1e66178",
+          "message_type": "next",
+          "model_slug": "gpt-5",
+          "default_model_slug": "gpt-5",
+          "parent_id": "ec8430c6-5659-42ef-bd9b-255cac7908d5",
+          "turn_exchange_id": "bcbf707b-bdb7-408d-9a42-8c64aea9daa9",
+          "timestamp_": "absolute"
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "ec8430c6-5659-42ef-bd9b-255cac7908d5",
+      "children": ["4b38ef84-8833-4c9c-8391-cc733e1a254c"]
+    },
+    "4b38ef84-8833-4c9c-8391-cc733e1a254c": {
+      "id": "4b38ef84-8833-4c9c-8391-cc733e1a254c",
+      "message": {
+        "id": "4b38ef84-8833-4c9c-8391-cc733e1a254c",
+        "author": {
+          "role": "tool",
+          "name": "web.run",
+          "metadata": {
+            "real_author": "tool:web.run"
+          }
+        },
+        "create_time": 1762276599.1689842,
+        "update_time": null,
+        "content": {
+          "content_type": "text",
+          "parts": [""]
+        },
+        "status": "finished_successfully",
+        "end_turn": null,
+        "weight": 1,
+        "metadata": {
+          "search_result_groups": [
+            {
+              "type": "search_result_group",
+              "domain": "docs.perplexity.ai",
+              "entries": [
+                {
+                  "type": "search_result",
+                  "url": "https://docs.perplexity.ai/getting-started/models/models/sonar",
+                  "title": "Sonar",
+                  "snippet": "May 13, 2025 — Sonar. Fast answers with reliable search results. A lightweight, cost-effective search model optimized for quick, grounded answers with real ...",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 0
+                  },
+                  "pub_date": null,
+                  "attribution": "docs.perplexity.ai"
+                },
+                {
+                  "type": "search_result",
+                  "url": "https://docs.perplexity.ai/getting-started/quickstart",
+                  "title": "Quickstart",
+                  "snippet": "OpenAI SDK Compatible: Perplexity's API supports the OpenAI Chat Completions format. You can use OpenAI client libraries by pointing to our endpoint. See our ...",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 2
+                  },
+                  "pub_date": null,
+                  "attribution": "docs.perplexity.ai"
+                },
+                {
+                  "type": "search_result",
+                  "url": "https://docs.perplexity.ai/guides/chat-completions-guide",
+                  "title": "OpenAI Compatibility",
+                  "snippet": "To start using Sonar with OpenAI's client libraries, pass your Perplexity API key and change the base_url to https://api.perplexity.ai : Python. TypeScript.",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 3
+                  },
+                  "pub_date": null,
+                  "attribution": "docs.perplexity.ai"
+                },
+                {
+                  "type": "search_result",
+                  "url": "https://docs.perplexity.ai/getting-started/models/models/sonar-pro",
+                  "title": "Sonar pro",
+                  "snippet": "Sonar Pro. Advanced search with enhanced search results. An advanced search model designed for complex queries, delivering deeper content understanding with ...",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 4
+                  },
+                  "pub_date": null,
+                  "attribution": "docs.perplexity.ai"
+                },
+                {
+                  "type": "search_result",
+                  "url": "https://docs.perplexity.ai/getting-started/overview",
+                  "title": "Perplexity: Overview",
+                  "snippet": "Get ranked web search results with advanced filtering and real-time data. Grounded LLM. Build AI applications with web-grounded chat completions and reasoning ...",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 8
+                  },
+                  "pub_date": null,
+                  "attribution": "docs.perplexity.ai"
+                },
+                {
+                  "type": "search_result",
+                  "url": "https://docs.perplexity.ai/getting-started/models/models/sonar-deep-research",
+                  "title": "Sonar deep research - Perplexity",
+                  "snippet": "A powerful research model capable of conducting exhaustive searches across hundreds of sources, synthesizing expert-level insights, and generating detailed ...",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 11
+                  },
+                  "pub_date": null,
+                  "attribution": "docs.perplexity.ai"
+                }
+              ]
+            },
+            {
+              "type": "search_result_group",
+              "domain": "www.perplexity.ai",
+              "entries": [
+                {
+                  "type": "search_result",
+                  "url": "https://www.perplexity.ai/hub/blog/introducing-the-sonar-pro-api",
+                  "title": "Introducing the Sonar Pro API",
+                  "snippet": "Jan 21, 2025 — Sonar Pro is the best-performing model on factuality because it combines the summarization power of LLMs with access to real-time information ...",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 1
+                  },
+                  "pub_date": 1737417600,
+                  "attribution": "www.perplexity.ai"
+                },
+                {
+                  "type": "search_result",
+                  "url": "https://www.perplexity.ai/api-platform",
+                  "title": "Perplexity API Platform",
+                  "snippet": "Build with the best AI answer engine API, created by Perplexity. Power your products with the fastest, cheapest offering out there.",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 7
+                  },
+                  "pub_date": null,
+                  "attribution": "www.perplexity.ai"
+                }
+              ]
+            },
+            {
+              "type": "search_result_group",
+              "domain": "zuplo.com",
+              "entries": [
+                {
+                  "type": "search_result",
+                  "url": "https://zuplo.com/learning-center/perplexity-api",
+                  "title": "Perplexity API Ultimate Guide | Zuplo Learning Center",
+                  "snippet": "Mar 28, 2025 — Learn how to leverage Perplexity API for real-time AI-powered, sourced responses.",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 5
+                  },
+                  "pub_date": 1743120000,
+                  "attribution": "zuplo.com"
+                }
+              ]
+            },
+            {
+              "type": "search_result_group",
+              "domain": "neurorouters.com",
+              "entries": [
+                {
+                  "type": "search_result",
+                  "url": "https://neurorouters.com/blog/perplexity-sonar-api-examples-curl-python-js-go",
+                  "title": "Perplexity: Sonar API Examples: cURL, Python, JS & Go",
+                  "snippet": "Discover how to use the Sonar API with practical cURL, Python, JavaScript, and Go examples. Enhance your applications with advanced AI capabilities today!",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 6
+                  },
+                  "pub_date": null,
+                  "attribution": "neurorouters.com"
+                }
+              ]
+            },
+            {
+              "type": "search_result_group",
+              "domain": "apidog.com",
+              "entries": [
+                {
+                  "type": "search_result",
+                  "url": "https://apidog.com/blog/perplexity-ai-api/",
+                  "title": "How to use Perplexity AI API with, or without a Pro Account",
+                  "snippet": "This tutorial provides a detailed guide to accessing the powerful models behind Perplexity AI through Perplexity AI Official API and Openrouter.",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 9
+                  },
+                  "pub_date": 1744852072,
+                  "attribution": "apidog.com"
+                }
+              ]
+            },
+            {
+              "type": "search_result_group",
+              "domain": "ai-sdk.dev",
+              "entries": [
+                {
+                  "type": "search_result",
+                  "url": "https://ai-sdk.dev/providers/ai-sdk-providers/perplexity",
+                  "title": "Perplexity Provider",
+                  "snippet": "The Perplexity provider offers access to Sonar API - a language model that uniquely combines real-time web search with natural language processing.",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 10
+                  },
+                  "pub_date": null,
+                  "attribution": "ai-sdk.dev"
+                }
+              ]
+            },
+            {
+              "type": "search_result_group",
+              "domain": "docs.litellm.ai",
+              "entries": [
+                {
+                  "type": "search_result",
+                  "url": "https://docs.litellm.ai/docs/providers/perplexity",
+                  "title": "Perplexity AI (pplx-api)",
+                  "snippet": "All models listed here https://docs.perplexity.ai/docs/model-cards are supported. Just do model=perplexity/<model-name>.",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 12
+                  },
+                  "pub_date": null,
+                  "attribution": "docs.litellm.ai"
+                }
+              ]
+            },
+            {
+              "type": "search_result_group",
+              "domain": "apipie.ai",
+              "entries": [
+                {
+                  "type": "search_result",
+                  "url": "https://apipie.ai/docs/Models/Perplexity",
+                  "title": "Perplexity API Overview: Key Features & Use Cases",
+                  "snippet": "Perplexity offers various models optimized for different use cases. The following models represent their Sonar series, which excels at real-time information ...",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 13
+                  },
+                  "pub_date": null,
+                  "attribution": "apipie.ai"
+                }
+              ]
+            },
+            {
+              "type": "search_result_group",
+              "domain": "medium.com",
+              "entries": [
+                {
+                  "type": "search_result",
+                  "url": "https://medium.com/%40austin-starks/i-just-discovered-perplexity-sonar-reasoning-an-llm-with-real-time-web-access-6a6ad29443da",
+                  "title": "I just discovered Perplexity Sonar Reasoning, an LLM with ...",
+                  "snippet": "This is an example of a amazing innovation caused by large language models. Being able to access the web in real-time with little-to-no setup is a game-changer.",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 14
+                  },
+                  "pub_date": 1741570303.456,
+                  "attribution": "medium.com"
+                }
+              ]
+            },
+            {
+              "type": "search_result_group",
+              "domain": "www.linkup.so",
+              "entries": [
+                {
+                  "type": "search_result",
+                  "url": "https://www.linkup.so/blog/perplexity-sonar-vs-linkup",
+                  "title": "Why Developers are Choosing the Linkup API Over ...",
+                  "snippet": "Jul 31, 2025 — A Comparison of Accuracy, Cost, and Why Sonar is Capped to Protect Perplexity's B2C Product. In the race to build smarter AI applications, ...",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 15
+                  },
+                  "pub_date": null,
+                  "attribution": "www.linkup.so"
+                }
+              ]
+            }
+          ],
+          "debug_sonic_thread_id": "thread_690a34f734f48333994dd64bc9224f40",
+          "reasoning_status": "is_reasoning",
+          "reasoning_title": "Browsing for Perplexity API documentation and endpoint",
+          "classifier_response": "default",
+          "request_id": "c0d6f428-e583-46bd-ab21-479ed1e66178",
+          "message_type": "next",
+          "model_slug": "gpt-5",
+          "default_model_slug": "gpt-5",
+          "parent_id": "cf9736d0-bc77-49c1-a20a-7a21f1d8ac62",
+          "turn_exchange_id": "bcbf707b-bdb7-408d-9a42-8c64aea9daa9",
+          "timestamp_": "absolute"
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "cf9736d0-bc77-49c1-a20a-7a21f1d8ac62",
+      "children": ["fa6eae73-30e5-4ad0-9e57-7918a5c846fc"]
+    },
+    "fa6eae73-30e5-4ad0-9e57-7918a5c846fc": {
+      "id": "fa6eae73-30e5-4ad0-9e57-7918a5c846fc",
+      "message": {
+        "id": "fa6eae73-30e5-4ad0-9e57-7918a5c846fc",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1762276605.550097,
+        "update_time": null,
+        "content": {
+          "content_type": "reasoning_recap",
+          "content": "Thought for 9s"
+        },
+        "status": "finished_successfully",
+        "end_turn": false,
+        "weight": 1,
+        "metadata": {
+          "reasoning_status": "reasoning_ended",
+          "finished_duration_sec": 9,
+          "model_slug": "gpt-5-thinking",
+          "request_id": "c0d6f428-e583-46bd-ab21-479ed1e66178",
+          "message_type": "next",
+          "default_model_slug": "gpt-5",
+          "parent_id": "4b38ef84-8833-4c9c-8391-cc733e1a254c",
+          "turn_exchange_id": "bcbf707b-bdb7-408d-9a42-8c64aea9daa9",
+          "timestamp_": "absolute",
+          "model_switcher_deny": []
+        },
+        "recipient": "all",
+        "channel": null
+      },
+      "parent": "4b38ef84-8833-4c9c-8391-cc733e1a254c",
+      "children": ["96946942-8e1f-4243-b014-84d6df591025"]
+    },
+    "96946942-8e1f-4243-b014-84d6df591025": {
+      "id": "96946942-8e1f-4243-b014-84d6df591025",
+      "message": {
+        "id": "96946942-8e1f-4243-b014-84d6df591025",
+        "author": {
+          "role": "assistant",
+          "name": null,
+          "metadata": {}
+        },
+        "create_time": 1762276605.480153,
+        "update_time": 1762276624.192914,
+        "content": {
+          "content_type": "text",
+          "parts": [
+            "Yes — you can hit Perplexity directly with your API key. They made it pretty nice: the API is OpenAI-compatible, you just point the client at `https://api.perplexity.ai` and use one of the Sonar models (`sonar`, `sonar-pro`, etc.). citeturn0search2turn0search3turn0search0\n\nBelow is a Python version of your tool that:\n\n1. uses Perplexity’s API (OpenAI-compatible style),\n2. asks the model to return strictly JSON,\n3. normalizes missing `source` from the URL,\n4. yields `{\"state\": \"loading\"}` first and a `{\"state\": \"ready\", ...}` after — just like your TS code.\n\nYou only need your Perplexity API key in `PERPLEXITY_API_KEY`.\n\n---\n\n### Python code\n\n```python\nimport logging\nfrom typing import Any, AsyncGenerator, Dict, List, Optional\nfrom urllib.parse import urlparse\n\nfrom pydantic import BaseModel, HttpUrl, Field, ValidationError\nfrom openai import AsyncOpenAI  # pip install openai\n\n# ---------------------------\n# 1. Schemas (Pydantic)\n# ---------------------------\n\nclass WebSearchItem(BaseModel):\n    title: str\n    url: HttpUrl\n    snippet: str\n    source: Optional[str] = None\n\nclass WebSearchResult(BaseModel):\n    query: str\n    results: List[WebSearchItem] = Field(default_factory=list)\n\n\n# ---------------------------\n# 2. The tool-like function\n# ---------------------------\n\nasync def web_search_tool(\n    query: str,\n    limit: int = 5,\n    api_key: str = \"\",\n    model: str = \"sonar\",  # or \"sonar-pro\"\n) -> AsyncGenerator[Dict[str, Any], None]:\n    \"\"\"\n    Call Perplexity Sonar and return a normalized search payload, streaming-style.\n    \"\"\"\n    # first chunk (like your TS version)\n    yield {\"state\": \"loading\"}\n\n    # clamp like your zod schema\n    limit = max(1, min(limit, 20))\n\n    # set up client to talk to Perplexity\n    client = AsyncOpenAI(\n        api_key=api_key,\n        base_url=\"https://api.perplexity.ai\",  # Perplexity's OpenAI-compatible endpoint\n    )\n\n    system_prompt = (\n        \"You are a search assistant. Return strictly the JSON object with this shape:\\n\"\n        \"{\\n\"\n        '  \"results\": [\\n'\n        '    { \"title\": string, \"url\": string, \"snippet\": string, \"source\": string | null }\\n'\n        \"  ]\\n\"\n        \"}\\n\"\n        \"Do not add explanations. For each result include title, url, short snippet, and source hostname.\"\n    )\n\n    user_prompt = (\n        f\"Search the web for: {query}. \"\n        f\"Return up to {limit} high-quality, diverse results with proper URLs.\"\n    )\n\n    try:\n        # ---------------------------\n        # 3. Call Perplexity\n        # ---------------------------\n        # Perplexity supports OpenAI-style chat completions. We can *ask* for JSON.\n        # If they support response_format=json_schema in your account, you can add it.\n        resp = await client.chat.completions.create(\n            model=model,\n            messages=[\n                {\"role\": \"system\", \"content\": system_prompt},\n                {\"role\": \"user\", \"content\": user_prompt},\n            ],\n            temperature=0,\n        )\n\n        # Perplexity returns text; we asked for JSON, so we'll parse it.\n        content = resp.choices[0].message.content  # should be JSON text\n        # Safe parse\n        import json\n        raw_object = json.loads(content)\n\n        raw_results = raw_object.get(\"results\", []) if isinstance(raw_object, dict) else []\n\n        normalized_results: List[WebSearchItem] = []\n        for r in raw_results[:limit]:\n            title = (r.get(\"title\") or \"\").strip()\n            url = (r.get(\"url\") or \"\").strip()\n            snippet = (r.get(\"snippet\") or \"\").strip()\n            source = r.get(\"source\")\n\n            if not source and url:\n                try:\n                    parsed = urlparse(url)\n                    source = parsed.hostname\n                except Exception:\n                    source = None\n\n            try:\n                normalized_results.append(\n                    WebSearchItem(\n                        title=title,\n                        url=url,\n                        snippet=snippet,\n                        source=source,\n                    )\n                )\n            except ValidationError as ve:\n                logging.warning(\"Skipping invalid result %s: %s\", r, ve)\n\n        final_result = WebSearchResult(query=query, results=normalized_results)\n\n        # final chunk\n        yield {\n            \"state\": \"ready\",\n            \"query\": final_result.query,\n            \"results\": [r.model_dump() for r in final_result.results],\n        }\n\n    except Exception:\n        logging.exception(\"Perplexity web search error:\")\n        # match your TS fallback\n        yield {\n            \"state\": \"ready\",\n            \"query\": query,\n            \"results\": [\n                {\n                    \"title\": \"Search failed\",\n                    \"url\": \"https://perplexity.ai\",\n                    \"snippet\": \"Unable to perform web search at this time\",\n                    \"source\": \"Error\",\n                }\n            ],\n        }\n```\n\n### How to call it\n\n```python\nimport asyncio\nimport os\n\nasync def main():\n    async for chunk in web_search_tool(\n        \"mcp vs a2a google protocol\",\n        limit=5,\n        api_key=os.environ[\"PERPLEXITY_API_KEY\"],\n        model=\"sonar-pro\",  # optional\n    ):\n        print(chunk)\n\nasyncio.run(main())\n```\n\nThat’s it — this is now using the actual Perplexity API endpoint, with your key, and it keeps the same “tool-ish” shape you had in the Vercel AI SDK version."
+          ]
+        },
+        "status": "finished_successfully",
+        "end_turn": true,
+        "weight": 1,
+        "metadata": {
+          "content_references": [
+            {
+              "matched_text": "citeturn0search2turn0search3turn0search0",
+              "start_idx": 232,
+              "end_idx": 277,
+              "safe_urls": [
+                "https://docs.perplexity.ai/getting-started/models/models/sonar?utm_source=chatgpt.com",
+                "https://docs.perplexity.ai/getting-started/quickstart?utm_source=chatgpt.com",
+                "https://docs.perplexity.ai/guides/chat-completions-guide?utm_source=chatgpt.com"
+              ],
+              "refs": [],
+              "alt": "([Perplexity](https://docs.perplexity.ai/getting-started/quickstart?utm_source=chatgpt.com))",
+              "prompt_text": null,
+              "type": "grouped_webpages",
+              "items": [
+                {
+                  "title": "Quickstart",
+                  "url": "https://docs.perplexity.ai/getting-started/quickstart?utm_source=chatgpt.com",
+                  "pub_date": null,
+                  "snippet": "OpenAI SDK Compatible: Perplexity's API supports the OpenAI Chat Completions format. You can use OpenAI client libraries by pointing to our endpoint. See our ...",
+                  "attribution_segments": null,
+                  "supporting_websites": [
+                    {
+                      "title": "OpenAI Compatibility",
+                      "url": "https://docs.perplexity.ai/guides/chat-completions-guide?utm_source=chatgpt.com",
+                      "pub_date": null,
+                      "snippet": "To start using Sonar with OpenAI's client libraries, pass your Perplexity API key and change the base_url to https://api.perplexity.ai : Python. TypeScript.",
+                      "attribution": "Perplexity"
+                    },
+                    {
+                      "title": "Sonar",
+                      "url": "https://docs.perplexity.ai/getting-started/models/models/sonar?utm_source=chatgpt.com",
+                      "pub_date": null,
+                      "snippet": "May 13, 2025 — Sonar. Fast answers with reliable search results. A lightweight, cost-effective search model optimized for quick, grounded answers with real ...",
+                      "attribution": "Perplexity"
+                    }
+                  ],
+                  "refs": [
+                    {
+                      "turn_index": 0,
+                      "ref_type": "search",
+                      "ref_index": 2
+                    },
+                    {
+                      "turn_index": 0,
+                      "ref_type": "search",
+                      "ref_index": 3
+                    },
+                    {
+                      "turn_index": 0,
+                      "ref_type": "search",
+                      "ref_index": 0
+                    }
+                  ],
+                  "hue": null,
+                  "attributions": null,
+                  "attribution": "Perplexity"
+                }
+              ],
+              "fallback_items": null,
+              "status": "done",
+              "error": null,
+              "style": null
+            },
+            {
+              "matched_text": " ",
+              "start_idx": 5448,
+              "end_idx": 5448,
+              "safe_urls": [],
+              "refs": [],
+              "alt": "",
+              "prompt_text": null,
+              "type": "sources_footnote",
+              "sources": [
+                {
+                  "title": "Quickstart",
+                  "url": "https://docs.perplexity.ai/getting-started/quickstart?utm_source=chatgpt.com",
+                  "attribution": "Perplexity"
+                }
+              ],
+              "has_images": false
+            }
+          ],
+          "safe_urls": [
+            "https://docs.perplexity.ai/getting-started/models/models/sonar?utm_source=chatgpt.com",
+            "https://docs.perplexity.ai/getting-started/quickstart?utm_source=chatgpt.com",
+            "https://docs.perplexity.ai/guides/chat-completions-guide?utm_source=chatgpt.com"
+          ],
+          "search_result_groups": [
+            {
+              "type": "search_result_group",
+              "domain": "perplexity.ai",
+              "entries": [
+                {
+                  "type": "search_result",
+                  "url": "https://docs.perplexity.ai/getting-started/models/models/sonar?utm_source=chatgpt.com",
+                  "title": "Sonar",
+                  "snippet": "May 13, 2025 — Sonar. Fast answers with reliable search results. A lightweight, cost-effective search model optimized for quick, grounded answers with real ...",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 0
+                  },
+                  "pub_date": null,
+                  "attribution": "perplexity.ai"
+                },
+                {
+                  "type": "search_result",
+                  "url": "https://www.perplexity.ai/hub/blog/introducing-the-sonar-pro-api?utm_source=chatgpt.com",
+                  "title": "Introducing the Sonar Pro API",
+                  "snippet": "Jan 21, 2025 — Sonar Pro is the best-performing model on factuality because it combines the summarization power of LLMs with access to real-time information ...",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 1
+                  },
+                  "pub_date": null,
+                  "attribution": "perplexity.ai"
+                },
+                {
+                  "type": "search_result",
+                  "url": "https://docs.perplexity.ai/guides/chat-completions-guide?utm_source=chatgpt.com",
+                  "title": "OpenAI Compatibility",
+                  "snippet": "To start using Sonar with OpenAI's client libraries, pass your Perplexity API key and change the base_url to https://api.perplexity.ai : Python. TypeScript.",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 3
+                  },
+                  "pub_date": null,
+                  "attribution": "perplexity.ai"
+                },
+                {
+                  "type": "search_result",
+                  "url": "https://docs.perplexity.ai/getting-started/models/models/sonar-pro?utm_source=chatgpt.com",
+                  "title": "Sonar pro",
+                  "snippet": "Sonar Pro. Advanced search with enhanced search results. An advanced search model designed for complex queries, delivering deeper content understanding with ...",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 4
+                  },
+                  "pub_date": null,
+                  "attribution": "perplexity.ai"
+                },
+                {
+                  "type": "search_result",
+                  "url": "https://www.perplexity.ai/api-platform?utm_source=chatgpt.com",
+                  "title": "Perplexity API Platform",
+                  "snippet": "Build with the best AI answer engine API, created by Perplexity. Power your products with the fastest, cheapest offering out there.",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 7
+                  },
+                  "pub_date": null,
+                  "attribution": "perplexity.ai"
+                },
+                {
+                  "type": "search_result",
+                  "url": "https://docs.perplexity.ai/getting-started/overview?utm_source=chatgpt.com",
+                  "title": "Perplexity: Overview",
+                  "snippet": "Get ranked web search results with advanced filtering and real-time data. Grounded LLM. Build AI applications with web-grounded chat completions and reasoning ...",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 8
+                  },
+                  "pub_date": null,
+                  "attribution": "perplexity.ai"
+                },
+                {
+                  "type": "search_result",
+                  "url": "https://docs.perplexity.ai/getting-started/models/models/sonar-deep-research?utm_source=chatgpt.com",
+                  "title": "Sonar deep research - Perplexity",
+                  "snippet": "A powerful research model capable of conducting exhaustive searches across hundreds of sources, synthesizing expert-level insights, and generating detailed ...",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 11
+                  },
+                  "pub_date": null,
+                  "attribution": "perplexity.ai"
+                }
+              ]
+            },
+            {
+              "type": "search_result_group",
+              "domain": "zuplo.com",
+              "entries": [
+                {
+                  "type": "search_result",
+                  "url": "https://zuplo.com/learning-center/perplexity-api?utm_source=chatgpt.com",
+                  "title": "Perplexity API Ultimate Guide | Zuplo Learning Center",
+                  "snippet": "Mar 28, 2025 — Learn how to leverage Perplexity API for real-time AI-powered, sourced responses.",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 5
+                  },
+                  "pub_date": null,
+                  "attribution": "zuplo.com"
+                }
+              ]
+            },
+            {
+              "type": "search_result_group",
+              "domain": "neurorouters.com",
+              "entries": [
+                {
+                  "type": "search_result",
+                  "url": "https://neurorouters.com/blog/perplexity-sonar-api-examples-curl-python-js-go?utm_source=chatgpt.com",
+                  "title": "Perplexity: Sonar API Examples: cURL, Python, JS & Go",
+                  "snippet": "Discover how to use the Sonar API with practical cURL, Python, JavaScript, and Go examples. Enhance your applications with advanced AI capabilities today!",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 6
+                  },
+                  "pub_date": null,
+                  "attribution": "neurorouters.com"
+                }
+              ]
+            },
+            {
+              "type": "search_result_group",
+              "domain": "apidog.com",
+              "entries": [
+                {
+                  "type": "search_result",
+                  "url": "https://apidog.com/blog/perplexity-ai-api/?utm_source=chatgpt.com",
+                  "title": "How to use Perplexity AI API with, or without a Pro Account",
+                  "snippet": "This tutorial provides a detailed guide to accessing the powerful models behind Perplexity AI through Perplexity AI Official API and Openrouter.",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 9
+                  },
+                  "pub_date": null,
+                  "attribution": "apidog.com"
+                }
+              ]
+            },
+            {
+              "type": "search_result_group",
+              "domain": "ai-sdk.dev",
+              "entries": [
+                {
+                  "type": "search_result",
+                  "url": "https://ai-sdk.dev/providers/ai-sdk-providers/perplexity?utm_source=chatgpt.com",
+                  "title": "Perplexity Provider",
+                  "snippet": "The Perplexity provider offers access to Sonar API - a language model that uniquely combines real-time web search with natural language processing.",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 10
+                  },
+                  "pub_date": null,
+                  "attribution": "ai-sdk.dev"
+                }
+              ]
+            },
+            {
+              "type": "search_result_group",
+              "domain": "litellm.ai",
+              "entries": [
+                {
+                  "type": "search_result",
+                  "url": "https://docs.litellm.ai/docs/providers/perplexity?utm_source=chatgpt.com",
+                  "title": "Perplexity AI (pplx-api)",
+                  "snippet": "Supported Models​ ; sonar-deep-research, completion(model=\"perplexity/sonar-deep-research\", messages) ; sonar-reasoning-pro, completion(model=\"perplexity/sonar- ...",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 12
+                  },
+                  "pub_date": null,
+                  "attribution": "litellm.ai"
+                }
+              ]
+            },
+            {
+              "type": "search_result_group",
+              "domain": "apipie.ai",
+              "entries": [
+                {
+                  "type": "search_result",
+                  "url": "https://apipie.ai/docs/Models/Perplexity?utm_source=chatgpt.com",
+                  "title": "Perplexity API Overview: Key Features & Use Cases",
+                  "snippet": "Perplexity offers various models optimized for different use cases. The following models represent their Sonar series, which excels at real-time information ...",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 13
+                  },
+                  "pub_date": null,
+                  "attribution": "apipie.ai"
+                }
+              ]
+            },
+            {
+              "type": "search_result_group",
+              "domain": "medium.com",
+              "entries": [
+                {
+                  "type": "search_result",
+                  "url": "https://medium.com/%40austin-starks/i-just-discovered-perplexity-sonar-reasoning-an-llm-with-real-time-web-access-6a6ad29443da?utm_source=chatgpt.com",
+                  "title": "I just discovered Perplexity Sonar Reasoning, an LLM with ...",
+                  "snippet": "This is an example of a amazing innovation caused by large language models. Being able to access the web in real-time with little-to-no setup is a game-changer.",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 14
+                  },
+                  "pub_date": null,
+                  "attribution": "medium.com"
+                }
+              ]
+            },
+            {
+              "type": "search_result_group",
+              "domain": "linkup.so",
+              "entries": [
+                {
+                  "type": "search_result",
+                  "url": "https://www.linkup.so/blog/perplexity-sonar-vs-linkup?utm_source=chatgpt.com",
+                  "title": "Why Developers are Choosing the Linkup API Over ...",
+                  "snippet": "Jul 31, 2025 — A Comparison of Accuracy, Cost, and Why Sonar is Capped to Protect Perplexity's B2C Product. In the race to build smarter AI applications, ...",
+                  "ref_id": {
+                    "turn_index": 0,
+                    "ref_type": "search",
+                    "ref_index": 15
+                  },
+                  "pub_date": null,
+                  "attribution": "linkup.so"
+                }
+              ]
+            }
+          ],
+          "citations": [],
+          "model_slug": "gpt-5-thinking",
+          "request_id": "c0d6f428-e583-46bd-ab21-479ed1e66178",
+          "message_type": "next",
+          "default_model_slug": "gpt-5",
+          "parent_id": "fa6eae73-30e5-4ad0-9e57-7918a5c846fc",
+          "turn_exchange_id": "bcbf707b-bdb7-408d-9a42-8c64aea9daa9",
+          "timestamp_": "absolute",
+          "model_switcher_deny": []
+        },
+        "recipient": "all",
+        "channel": "final"
+      },
+      "parent": "fa6eae73-30e5-4ad0-9e57-7918a5c846fc",
+      "children": []
+    }
+  },
+  "moderation_results": [],
+  "current_node": "96946942-8e1f-4243-b014-84d6df591025",
+  "plugin_ids": null,
+  "conversation_id": "690a3457-85a4-8326-bb6d-9060be1d30a5",
+  "conversation_template_id": null,
+  "gizmo_id": null,
+  "gizmo_type": null,
+  "is_archived": false,
+  "is_starred": null,
+  "safe_urls": [
+    "https://docs.google.com/presentation/d/11n0Wjuik6jHQFe-gRLV2LOg7CQHGf-CM_JX0Y-Io_RI/edit#slide=id.g2ef8699e0eb_48_36",
+    "https://docs.perplexity.ai/getting-started/models/models/sonar?utm_source=chatgpt.com",
+    "https://docs.perplexity.ai/guides/chat-completions-guide?utm_source=chatgpt.com",
+    "https://www.notion.so/9162f50b62b080124ca4db47ba6f2e54",
+    "https://docs.google.com/document/d/1WF0NB9fnxhDPEi_arGSp18Kev9KXdoX-IePIE8KJgCQ/edit?tab=t.0#heading=h.e3mmf6q9l82j",
+    "https://docs.google.com/spreadsheets/d/1HmkfBJulhu50S6L9wuRsaVC9VL1LpbxpmgRzn33SxsQ/edit?gid=676408861#gid=676408861",
+    "https://perplexity.ai",
+    "https://docs.perplexity.ai/guides/chat-completions-guide",
+    "https://docs.google.com/document/d/1WF0NB9fnxhDPEi_arGSp18Kev9KXdoX-IePIE8KJgCQ",
+    "https://docs.perplexity.ai/getting-started/models/models/sonar",
+    "https://docs.perplexity.ai/getting-started/quickstart?utm_source=chatgpt.com",
+    "https://docs.perplexity.ai/getting-started/quickstart"
+  ],
+  "blocked_urls": [],
+  "default_model_slug": "gpt-5",
+  "conversation_origin": null,
+  "is_read_only": null,
+  "voice": null,
+  "async_status": null,
+  "disabled_tool_ids": [],
+  "is_do_not_remember": false,
+  "memory_scope": "global_enabled",
+  "context_scopes": null,
+  "sugar_item_id": null,
+  "sugar_item_visible": false,
+  "is_study_mode": false,
+  "owner": null
+}
